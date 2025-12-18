@@ -1,0 +1,186 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
+import { Menu, X, Sun, Moon } from "lucide-react";
+// import
+import AdminDashboardHome from "./A-Dashboard";
+import ManageJobs from "./Managejob";
+import ManageUsers from "./manageUsers";
+
+function AdminDashboard() {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const [active, setActive] = useState("Dashboard");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
+
+  useEffect(() => {
+    const root = window.document.documentElement;
+    if (theme === "dark") {
+      root.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    } else {
+      root.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "light" ? "dark" : "light"));
+  };
+
+  const menuItems = [
+    { name: "Dashboard" },
+    { name: "Manage Jobs" },
+    { name: "Manage Users" },
+    { name: "Logout", isLogout: true },
+  ];
+
+  const handleMenuClick = (itemName) => {
+    if (itemName === "Logout") {
+      navigate("/login");
+    } else {
+      setActive(itemName);
+      setIsSidebarOpen(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col lg:flex-row bg-[#f2f2f2] dark:bg-gray-950 min-h-screen h-screen overflow-hidden transition-colors duration-300">
+      <div className="lg:hidden bg-white dark:bg-gray-900 p-4 shadow-sm flex justify-between items-center z-40 relative transition-colors">
+        <div className="flex items-center gap-2">
+          {/* UPDATED MOBILE LOGO: Added dark:bg-white and rounded-full */}
+          <img
+            src="https://www.pngkey.com/png/full/262-2627815_find-best-jobs-in-our-portal-job-logo.png"
+            alt="logo"
+            className="w-8 h-8 object-contain dark:bg-white dark:rounded-full dark:p-1 transition-all"
+          />
+          <span className="font-extrabold text-xl text-[#3c5b4b] dark:text-white">
+            Jobpilot
+          </span>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <button
+            onClick={toggleTheme}
+            className="text-gray-700 dark:text-white"
+          >
+            {theme === "light" ? <Moon size={24} /> : <Sun size={24} />}
+          </button>
+          <button onClick={() => setIsSidebarOpen(true)}>
+            <Menu size={28} className="text-gray-700 dark:text-white" />
+          </button>
+        </div>
+      </div>
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        ></div>
+      )}
+
+      {/* Sidebar */}
+      <aside
+        className={`
+        fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-900 flex flex-col justify-between p-5 shadow-lg transform transition-all duration-300 ease-in-out
+        ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}
+        lg:translate-x-0 lg:static lg:flex
+      `}
+      >
+        <div>
+          <div className="hidden lg:flex items-center gap-3 mb-10 px-2">
+            {/* UPDATED DESKTOP LOGO: Added dark:bg-white and rounded-full */}
+            <img
+              src="https://www.pngkey.com/png/full/262-2627815_find-best-jobs-in-our-portal-job-logo.png"
+              alt="logo"
+              className="w-10 h-10 object-contain dark:bg-white dark:rounded-full dark:p-1 transition-all"
+            />
+            <span className="font-extrabold text-2xl text-[#3c5b4b] dark:text-white">
+              Jobpilot
+            </span>
+          </div>
+
+          {/* Mobile Close btn */}
+          <div className="lg:hidden flex justify-end mb-4">
+            <button onClick={() => setIsSidebarOpen(false)}>
+              <X size={24} className="text-gray-500 dark:text-gray-400" />
+            </button>
+          </div>
+
+          {/* Admin Profile */}
+          <div className="flex flex-col items-center text-center mb-10 bg-gray-50 dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 transition-colors">
+            <img
+              src="https://cdn-icons-png.flaticon.com/512/3177/3177440.png"
+              alt="profile"
+              className="w-16 h-16 rounded-full shadow-sm mb-3 border-2 border-white dark:border-gray-600"
+            />
+            <h3 className="font-bold text-gray-800 dark:text-white">
+              {user?.name || "Admin"}
+            </h3>
+            <p className="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wide">
+              ADMIN
+            </p>
+          </div>
+
+          {/* Menu */}
+          <ul className="space-y-2">
+            {menuItems
+              .filter((item) => !item.isLogout)
+              .map((item) => (
+                <li
+                  key={item.name}
+                  onClick={() => handleMenuClick(item.name)}
+                  className={`px-4 py-3 rounded-lg cursor-pointer font-medium text-sm transition-colors
+                    ${
+                      active === item.name
+                        ? "bg-[#3c5b4b] text-white shadow-md"
+                        : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-[#3c5b4b] dark:hover:text-white"
+                    }`}
+                >
+                  {item.name}
+                </li>
+              ))}
+          </ul>
+        </div>
+
+        {/* Logout */}
+        <div>
+          {menuItems
+            .filter((item) => item.isLogout)
+            .map((item) => (
+              <li
+                key={item.name}
+                onClick={() => handleMenuClick(item.name)}
+                className="px-4 py-3 rounded-lg cursor-pointer font-medium text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
+              >
+                {item.name}
+              </li>
+            ))}
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 p-4 lg:p-8 overflow-y-auto h-[calc(100vh-64px)] lg:h-screen">
+        <header className="mb-4 flex justify-between items-center">
+          <h1 className="text-2xl lg:text-3xl font-bold text-gray-800 dark:text-white transition-colors">
+            {active === "Dashboard" ? `Welcome back, Admin!` : active}
+          </h1>
+          <button
+            onClick={toggleTheme}
+            className="hidden lg:flex items-center justify-center p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+          >
+            {theme === "light" ? <Moon size={20} /> : <Sun size={20} />}
+          </button>
+        </header>
+
+        <div className="min-h-[500px]">
+          {active === "Dashboard" && <AdminDashboardHome />}
+          {active === "Manage Jobs" && <ManageJobs />}
+          {active === "Manage Users" && <ManageUsers />}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default AdminDashboard;
