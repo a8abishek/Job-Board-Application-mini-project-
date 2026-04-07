@@ -11,6 +11,7 @@ import {
   Headphones,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import Navbar from "./../../component/Navbar";
 
 function SupportPage() {
   const Navigate = useNavigate();
@@ -45,7 +46,8 @@ function SupportPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 font-sans transition-colors duration-300">
-      {/* HERO SECTION */}
+      {/* NAVBAR & HERO SECTION */}
+      <Navbar />
       <div className="bg-linear-to-r from-blue-700 to-blue-900 text-white py-20 px-4 text-center">
         <div className="max-w-3xl mx-auto">
           <div className="flex justify-center mb-4">
@@ -239,7 +241,7 @@ function FAQItem({ question, answer }) {
       </button>
 
       {isOpen && (
-        <div className="p-4 pt-0 text-gray-600 dark:text-gray-300 text-sm leading-relaxed border-t border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+        <div className="p-4 pt-3 text-gray-600 dark:text-gray-300 text-sm leading-relaxed border-t border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50">
           {answer}
         </div>
       )}

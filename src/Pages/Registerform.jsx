@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Eye, EyeOff, LogIn, Check } from "lucide-react";
-import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router";
+import toast from "react-hot-toast";
 // import
 import Navbar from "./../component/Navbar";
 
@@ -22,14 +22,33 @@ function Register() {
   const passwordValue = watch("password", "");
 
   const onSubmit = async (data) => {
-    const finalData = {
-      name: data.name,
-      email: data.email,
-      password: data.password,
-      account: accountType,
-      status: "active",
-    };
     try {
+      // 1. Fetch existing users to check for duplicates
+      const checkRes = await fetch("https://69298b719d311cddf34a561f.mockapi.io/user");
+      if (checkRes.ok) {
+        const existingUsers = await checkRes.json();
+        
+        // Check if user exists with same email AND account type
+        const isDuplicate = existingUsers.find(
+          (user) => user.email === data.email && user.account === accountType
+        );
+
+        if (isDuplicate) {
+          toast.error("Account already exists with this email! Please Login.");
+          navigate("/login");
+          return;
+        }
+      }
+
+      // 2. Proceed with registration if no duplicate found
+      const finalData = {
+        name: data.name,
+        email: data.email,
+        password: data.password,
+        account: accountType,
+        status: "active",
+      };
+
       const res = await fetch(
         "https://69298b719d311cddf34a561f.mockapi.io/user",
         {
@@ -40,10 +59,12 @@ function Register() {
           body: JSON.stringify(finalData),
         }
       );
+
       if (!res.ok) {
         toast.error("Failed to register!");
         return;
       }
+      
       await res.json();
 
       const users = JSON.parse(localStorage.getItem("users")) || [];
@@ -182,13 +203,13 @@ function Register() {
                   },
                 })}
                 placeholder="Enter your password"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl mt-1 outline-none focus:border-[#0a65cc] transition-colors"
+                className="w-full pl-3 pr-10 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl mt-1 outline-none focus:border-[#0a65cc] transition-colors"
               />
 
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-9 text-gray-500 dark:text-gray-400"
+                className="absolute right-4 top-10 text-gray-500 dark:text-gray-400"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -213,12 +234,12 @@ function Register() {
                     value === passwordValue || "Passwords do not match",
                 })}
                 placeholder="Re-enter your password"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl mt-1 outline-none focus:border-[#0a65cc] transition-colors"
+                className="w-full pl-3 pr-10 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl mt-1 outline-none focus:border-[#0a65cc] transition-colors"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword2(!showPassword2)}
-                className="absolute right-4 top-9 text-gray-500 dark:text-gray-400"
+                className="absolute right-4 top-10 text-gray-500 dark:text-gray-400"
               >
                 {showPassword2 ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>

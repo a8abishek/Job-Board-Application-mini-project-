@@ -7,6 +7,8 @@ import {
   IndianRupee,
   Filter,
   X,
+  RotateCcw,
+  BriefcaseBusiness
 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router";
 // import
@@ -24,6 +26,16 @@ function FindJob() {
   const [experience, setExperience] = useState([]);
   const [salary, setSalary] = useState([]);
   const [location, setLocation] = useState("All");
+
+  // Logic to clear all filters
+  const clearAllFilters = () => {
+    setSearch("");
+    setCategory("All");
+    setJobType([]);
+    setExperience([]);
+    setSalary([]);
+    setLocation("All");
+  };
 
   // Fetch jobs
   useEffect(() => {
@@ -51,7 +63,7 @@ function FindJob() {
 
     if (search.trim()) {
       jobData = jobData.filter((j) =>
-        j.title.toLowerCase().includes(search.toLowerCase())
+        j.title.toLowerCase().includes(search.toLowerCase()),
       );
     }
 
@@ -69,7 +81,7 @@ function FindJob() {
 
     if (location !== "All") {
       jobData = jobData.filter((j) =>
-        j.location.toLowerCase().includes(location.toLowerCase())
+        j.location.toLowerCase().includes(location.toLowerCase()),
       );
     }
 
@@ -78,7 +90,7 @@ function FindJob() {
         salary.some((range) => {
           const [min, max] = range.split("-");
           return j.salaryMin >= Number(min) && j.salaryMax <= Number(max);
-        })
+        }),
       );
     }
 
@@ -89,15 +101,25 @@ function FindJob() {
     <div>
       <Navbar search={search} setSearch={setSearch} />
       <div className="flex flex-col md:flex-row min-h-screen bg-gray-50 dark:bg-gray-950 text-slate-800 dark:text-gray-100 relative transition-colors duration-300">
+        {/* MOBILE HEADER */}
         <div className="md:hidden bg-white dark:bg-gray-900 border-b dark:border-gray-800 sticky top-0 z-40 shadow-sm transition-colors">
           <div className="flex justify-between items-center p-4 pb-2">
             <span className="font-bold text-lg dark:text-white">Find Jobs</span>
-            <button
-              onClick={() => setShowMobileFilters(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded-lg text-sm font-medium"
-            >
-              <Filter size={18} /> Filters
-            </button>
+            <div className="flex items-center gap-2">
+              {/* Mobile Clear All Button */}
+              <button
+                onClick={clearAllFilters}
+                className="text-xs font-semibold text-red-500 flex items-center gap-1 p-2"
+              >
+                <RotateCcw size={14} /> Clear
+              </button>
+              <button
+                onClick={() => setShowMobileFilters(true)}
+                className="flex items-center gap-2 px-3 py-2 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded-lg text-sm font-medium"
+              >
+                <Filter size={18} /> Filters
+              </button>
+            </div>
           </div>
 
           <div className="px-4 pb-4">
@@ -135,12 +157,21 @@ function FindJob() {
               <Filter size={20} />
               <h2 className="text-xl font-bold">Filters</h2>
             </div>
-            <button
-              onClick={() => setShowMobileFilters(false)}
-              className="md:hidden"
-            >
-              <X size={24} className="text-gray-500 dark:text-gray-400" />
-            </button>
+            <div className="flex items-center gap-4">
+              {/* Desktop Clear All Button */}
+              <button
+                onClick={clearAllFilters}
+                className="text-xs font-semibold text-red-500 hover:text-red-600 dark:text-red-400 flex items-center gap-1 transition"
+              >
+                <RotateCcw size={14} /> Clear All
+              </button>
+              <button
+                onClick={() => setShowMobileFilters(false)}
+                className="md:hidden"
+              >
+                <X size={24} className="text-gray-500 dark:text-gray-400" />
+              </button>
+            </div>
           </div>
 
           <div className="mb-6">
@@ -148,6 +179,7 @@ function FindJob() {
               Category
             </label>
             <select
+              value={category}
               onChange={(e) => setCategory(e.target.value)}
               className="w-full p-2 border dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white outline-none focus:border-indigo-500"
             >
@@ -227,6 +259,41 @@ function FindJob() {
 
         {/* JOB LIST */}
         <main className="flex-1 p-4 md:p-8">
+          {/* Active Filter Indicators (Visible on both mobile/desktop) */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            {category !== "All" && (
+              <FilterChip label={category} onClear={() => setCategory("All")} />
+            )}
+            {location !== "All" && (
+              <FilterChip label={location} onClear={() => setLocation("All")} />
+            )}
+            {jobType.map((t) => (
+              <FilterChip
+                key={t}
+                label={t}
+                onClear={() =>
+                  setJobType((prev) => prev.filter((i) => i !== t))
+                }
+              />
+            ))}
+            {experience.map((e) => (
+              <FilterChip
+                key={e}
+                label={e}
+                onClear={() =>
+                  setExperience((prev) => prev.filter((i) => i !== e))
+                }
+              />
+            ))}
+            {salary.map((s) => (
+              <FilterChip
+                key={s}
+                label={`₹${s}`}
+                onClear={() => setSalary((prev) => prev.filter((i) => i !== s))}
+              />
+            ))}
+          </div>
+
           <div className="flex flex-col md:flex-row justify-between mb-6 gap-2 md:gap-0">
             <h1 className="text-xl md:text-2xl font-bold dark:text-white">
               Recommended Jobs
@@ -245,6 +312,12 @@ function FindJob() {
               <p className="font-semibold mt-3 dark:text-gray-400">
                 No jobs found
               </p>
+              <button
+                onClick={clearAllFilters}
+                className="mt-4 text-indigo-600 dark:text-indigo-400 underline font-medium"
+              >
+                Clear all filters
+              </button>
             </div>
           ) : (
             <div className="grid gap-4">
@@ -262,7 +335,7 @@ function FindJob() {
                         <MapPin size={16} /> {job.location}
                       </span>
                       <span className="flex items-center gap-1">
-                        <Briefcase size={16} /> {job.experience}
+                        <BriefcaseBusiness size={16} /> {job.experience}
                       </span>
                       <span className="flex items-center gap-1">
                         <IndianRupee size={16} />
@@ -301,6 +374,18 @@ function FindJob() {
   );
 }
 
+// Active Filter Chip Component
+const FilterChip = ({ label, onClear }) => (
+  <span className="flex items-center gap-1 px-3 py-1 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs rounded-md font-medium border border-indigo-200 dark:border-indigo-800">
+    {label}
+    <X
+      size={14}
+      className="cursor-pointer hover:text-red-500"
+      onClick={onClear}
+    />
+  </span>
+);
+
 // Update FilterBlock
 const FilterBlock = ({ title, options, state, setState, isSalary }) => (
   <div className="mb-6">
@@ -314,7 +399,7 @@ const FilterBlock = ({ title, options, state, setState, isSalary }) => (
             setState((prev) =>
               prev.includes(opt)
                 ? prev.filter((i) => i !== opt)
-                : [...prev, opt]
+                : [...prev, opt],
             )
           }
           className="rounded border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-indigo-600 focus:ring-indigo-500"
